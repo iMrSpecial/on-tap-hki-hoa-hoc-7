@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHINH PHỤC KIẾN THỨC CUỐI KÌ I – KHTN 7 (Hóa học)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 75%);
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    #stage-wrapper {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 0 6px #fbbf24;
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      pointer-events: none;
+      z-index: 95;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 14px 22px;
+      z-index: 10;
+    }
+    .screen.active { display: flex; animation: fadePop 0.35s ease; }
+
+    @keyframes fadePop {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes bounceWin {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.05); }
+      70% { transform: scale(0.98); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    @keyframes shimmerMove {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    @keyframes pulseMilestone {
+      0%, 100% { box-shadow: 0 3px 0 #1e3a8a, 0 0 0 0 rgba(59, 130, 246, 0.55); }
+      50% { box-shadow: 0 3px 0 #1e3a8a, 0 0 0 7px rgba(59, 130, 246, 0); }
+    }
+
+    /* Nút bấm 3D */
+    .btn-3d {
+      font-family: inherit;
+      font-weight: 900;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      color: #fff;
+      padding: 10px 22px;
+      font-size: 18px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      letter-spacing: 0.2px;
+    }
+    .btn-3d:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-2px); }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25) !important; }
+    .btn-3d:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-blue { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 5px 0 #0369a1; }
+    .btn-green { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); box-shadow: 0 5px 0 #15803d; }
+    .btn-amber { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); box-shadow: 0 5px 0 #b45309; color: #451a03; }
+    .btn-pink { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); box-shadow: 0 5px 0 #9d174d; }
+    .btn-slate { background: linear-gradient(180deg, #94a3b8 0%, #475569 100%); box-shadow: 0 4px 0 #334155; }
+    .btn-sm { font-size: 15px; padding: 7px 14px; border-radius: 12px; }
+
+    /* MÀN HÌNH BẮT ĐẦU */
+    #screen-start {
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 26px 34px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      color: #fff;
+      font-weight: 900;
+      font-size: 17px;
+      padding: 7px 22px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #1e1b4b;
+      margin-bottom: 10px;
+    }
+    .main-title {
+      font-size: 50px;
+      font-weight: 900;
+      color: #1e3a8a;
+      text-shadow: 0 4px 0 #fff, 0 7px 0 #93c5fd, 0 12px 24px rgba(0,0,0,0.2);
+      line-height: 1.15;
+    }
+    .sub-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #9a3412;
+      margin-top: 8px;
+    }
+    .journey-map {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 4px solid #38bdf8;
+      border-radius: 26px;
+      padding: 18px 22px;
+      box-shadow: 0 9px 0 #7dd3fc, 0 15px 28px rgba(0,0,0,0.12);
+    }
+    .journey-nodes {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+    .journey-nodes::before {
+      content: '';
+      position: absolute;
+      top: 42px;
+      left: 60px;
+      right: 60px;
+      height: 8px;
+      background: repeating-linear-gradient(90deg, #fbbf24 0 18px, #fde68a 18px 30px);
+      border-radius: 8px;
+      z-index: 0;
+    }
+    .stage-node-card {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      background: #fff;
+      border: 4px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 12px 10px;
+      box-shadow: 0 6px 0 #cbd5e1;
+    }
+    .stage-node-icon { font-size: 38px; line-height: 1; animation: floatY 2.4s ease-in-out infinite; }
+    .stage-node-num {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .stage-node-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 6px;
+      line-height: 1.25;
+      min-height: 40px;
+    }
+    .stage-node-count { font-size: 13px; font-weight: 700; color: #475569; margin-top: 4px; }
+    .start-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .time-setting-box {
+      background: #fff;
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #78350f;
+      box-shadow: 0 5px 0 #fcd34d;
+    }
+    .time-setting-box input {
+      width: 68px;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      text-align: center;
+      border: 3px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 3px;
+      color: #1e3a8a;
+    }
+
+    /* HUD TRÊN CÙNG */
+    .top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #38bdf8;
+      border-radius: 18px;
+      padding: 6px 14px;
+      box-shadow: 0 5px 0 #7dd3fc;
+      gap: 10px;
+    }
+    .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; }
+    .stage-pill {
+      background: linear-gradient(90deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 #1e1b4b;
+      white-space: nowrap;
+    }
+    .hud-pill {
+      background: #f1f5f9;
+      border: 3px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .hud-pill.score { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+    .hud-pill.stars { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .hud-pill.timer { border-color: #0ea5e9; background: #e0f2fe; color: #0c4a6e; min-width: 90px; justify-content: center; }
+    .hud-pill.timer.danger { border-color: #ef4444; background: #fee2e2; color: #b91c1c; animation: shake 0.45s infinite; }
+
+    /* THANH TIẾN TRÌNH 3D HIỆN ĐẠI */
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 8px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(240,249,255,0.9));
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 3px solid #bae6fd;
+      box-shadow: 0 4px 12px rgba(2,132,199,0.12), inset 0 1px 0 #fff;
+    }
+    .progress-label {
+      font-weight: 900;
+      font-size: 14px;
+      color: #0c4a6e;
+      white-space: nowrap;
+    }
+    .progress-track {
+      flex: 1;
+      height: 24px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 2px 5px rgba(15,23,42,0.12);
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981 0%, #0ea5e9 38%, #facc15 72%, #f97316 100%);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+      animation: shimmerMove 2.2s ease-in-out infinite;
+    }
+    .progress-pct-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.85);
+      pointer-events: none;
+    }
+    .stage-jumps { display: flex; align-items: center; gap: 6px; }
+    .jump-chip {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #475569;
+      border-radius: 999px;
+      padding: 4px 11px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+      white-space: nowrap;
+    }
+    .jump-chip:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .jump-chip.done {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #fff;
+      border-color: #15803d;
+      box-shadow: 0 3px 0 #166534;
+    }
+    .jump-chip.active {
+      background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
+      color: #fff;
+      border-color: #1e3a8a;
+      animation: pulseMilestone 1.6s infinite;
+    }
+
+    /* KHUNG CÂU HỎI (overflow: visible để KHÔNG BAO GIỜ bị cắt nội dung) */
+    .question-card {
+      flex: 1;
+      min-height: 0;
+      background: #ffffff;
+      border: 4px solid #60a5fa;
+      border-radius: 22px;
+      padding: 12px 22px;
+      box-shadow: 0 7px 0 #93c5fd, 0 12px 24px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .q-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+    }
+    .q-timer-edit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .q-timer-edit input {
+      width: 52px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .q-text {
+      font-size: 21px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.28;
+      margin-bottom: 8px;
+    }
+    .q-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    /* TRẮC NGHIỆM */
+    .mcq-layout {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 100%;
+    }
+    .mcq-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .mcq-btn {
+      font-family: inherit;
+      text-align: left;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 4px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 78px;
+      line-height: 1.26;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .mcq-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%);
+      transform: translateY(-2px);
+    }
+    .mcq-letter {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 21px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #1e3a8a;
+    }
+    .mcq-btn.correct {
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 100%) !important;
+      border-color: #15803d !important;
+      color: #fff !important;
+      box-shadow: 0 5px 0 #166534 !important;
+      animation: bounceWin 0.45s ease;
+    }
+    .mcq-btn.correct .mcq-letter { background: #14532d; }
+    .mcq-btn.wrong {
+      background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%) !important;
+      border-color: #b91c1c !important;
+      color: #fff !important;
+      box-shadow: 0 5px 0 #991b1b !important;
+      animation: shake 0.4s ease;
+    }
+    .mcq-btn.wrong .mcq-letter { background: #7f1d1d; }
+
+    .visual-box {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0f9ff;
+      border: 4px solid #7dd3fc;
+      border-radius: 20px;
+      padding: 10px 14px;
+    }
+
+    /* ĐÚNG / SAI + 4 MÔ HÌNH BOHR SVG (144x144px gọn gàng, không cắt mép) */
+    .bohr-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 10px;
+      overflow: visible;
+    }
+    .bohr-card {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 8px 12px;
+      text-align: center;
+      box-shadow: 0 4px 0 #cbd5e1;
+      overflow: visible;
+    }
+    .bohr-card svg { display: block; margin: 0 auto; overflow: visible; }
+    .bohr-label {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0c4a6e;
+      margin-top: 3px;
+    }
+    .single-tf-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .single-tf-statement {
+      width: 100%;
+      background: #f0f9ff;
+      border: 3px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 10px 20px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .single-tf-actions {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      width: 100%;
+    }
+    .tf-big-btn {
+      min-width: 230px;
+      font-family: inherit;
+      font-size: 23px;
+      font-weight: 900;
+      padding: 11px 32px;
+      border-radius: 18px;
+      border: 4px solid #94a3b8;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #1e293b;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #94a3b8, 0 8px 16px rgba(0,0,0,0.12);
+      transition: transform 0.1s ease;
+    }
+    .tf-big-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      box-shadow: 0 7px 0 #0284c7;
+    }
+    .tf-big-btn.correct {
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 100%) !important;
+      border-color: #15803d !important;
+      color: #fff !important;
+      box-shadow: 0 6px 0 #166534 !important;
+      animation: bounceWin 0.45s ease;
+    }
+    .tf-big-btn.wrong {
+      background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%) !important;
+      border-color: #b91c1c !important;
+      color: #fff !important;
+      box-shadow: 0 6px 0 #991b1b !important;
+      animation: shake 0.4s ease;
+    }
+
+    /* TRẢ LỜI NGẮN */
+    .short-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 0;
+    }
+    .short-input-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 780px;
+    }
+    .short-input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 25px;
+      font-weight: 800;
+      padding: 14px 20px;
+      border: 4px solid #38bdf8;
+      border-radius: 18px;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+    }
+    .short-input:focus { border-color: #2563eb; background: #fff; }
+    .short-input.correct { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .short-input.wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; animation: shake 0.4s; }
+
+    /* THANH PHẢN HỒI & ĐIỀU KHIỂN DƯỚI CÙNG */
+    .bottom-bar {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #fbbf24;
+      border-radius: 18px;
+      padding: 8px 16px;
+      box-shadow: 0 5px 0 #fcd34d;
+      min-height: 58px;
+    }
+    .feedback-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.24;
+    }
+    .mascot { font-size: 32px; line-height: 1; flex-shrink: 0; }
+    .feedback-text.ok { color: #15803d; }
+    .feedback-text.err { color: #b91c1c; }
+    .nav-btns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    /* POPUP CHÚC MỪNG MỖI CHẶNG */
+    .stage-modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 20px;
+    }
+    .stage-modal-overlay.show { display: flex; animation: fadePop 0.3s ease; }
+    .stage-modal-card {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(160deg, #ffffff 0%, #fef9c3 60%, #e0f2fe 100%);
+      border: 6px solid #fbbf24;
+      border-radius: 30px;
+      padding: 26px 34px;
+      text-align: center;
+      box-shadow: 0 12px 0 #d97706, 0 25px 50px rgba(0,0,0,0.45);
+      animation: bounceWin 0.55s ease;
+    }
+    .stage-modal-icon { font-size: 68px; line-height: 1; animation: floatY 2s infinite; }
+    .stage-modal-title { font-size: 30px; font-weight: 900; color: #1e3a8a; margin-top: 10px; line-height: 1.25; }
+    .stage-modal-encourage {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f766e;
+      margin: 12px 0 18px;
+      line-height: 1.38;
+      background: rgba(255,255,255,0.88);
+      border: 3px solid #5eead4;
+      border-radius: 18px;
+      padding: 12px 18px;
+    }
+    .stage-modal-stats { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; }
+    .sm-stat {
+      background: #fff;
+      border: 4px solid #38bdf8;
+      border-radius: 18px;
+      padding: 10px 24px;
+      box-shadow: 0 5px 0 #7dd3fc;
+      min-width: 170px;
+    }
+    .sm-stat-val { font-size: 28px; font-weight: 900; color: #0284c7; }
+    .sm-stat-lbl { font-size: 14px; font-weight: 800; color: #475569; }
+
+    /* MÀN HÌNH TỔNG KẾT */
+    #screen-end { align-items: center; justify-content: center; text-align: center; }
+    .end-card {
+      width: 100%;
+      max-width: 1060px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 5px solid #fbbf24;
+      border-radius: 30px;
+      padding: 20px 32px;
+      box-shadow: 0 12px 0 #d97706, 0 22px 45px rgba(0,0,0,0.2);
+    }
+    .medal-emoji { font-size: 74px; line-height: 1; animation: floatY 2s infinite; }
+    .medal-title { font-size: 34px; font-weight: 900; color: #1e3a8a; margin-top: 4px; }
+    .end-stats { display: flex; justify-content: center; gap: 22px; margin: 14px 0; }
+    .stat-box {
+      background: #f0f9ff;
+      border: 4px solid #38bdf8;
+      border-radius: 20px;
+      padding: 12px 24px;
+      min-width: 190px;
+      box-shadow: 0 5px 0 #7dd3fc;
+    }
+    .stat-val { font-size: 32px; font-weight: 900; color: #0284c7; }
+    .stat-lbl { font-size: 16px; font-weight: 800; color: #334155; }
+    .review-box {
+      text-align: left;
+      background: #fff7ed;
+      border: 3px solid #fb923c;
+      border-radius: 18px;
+      padding: 12px 20px;
+      margin: 10px 0 14px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .review-box h3 { font-size: 18px; font-weight: 900; color: #9a3412; margin-bottom: 6px; }
+    .review-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+    .review-list li {
+      background: #ffedd5;
+      border: 2px solid #fdba74;
+      color: #7c2d12;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+    .slogan-banner {
+      display: inline-block;
+      background: linear-gradient(90deg, #dc2626, #f59e0b, #16a34a);
+      color: #fff;
+      font-size: 25px;
+      font-weight: 900;
+      padding: 10px 28px;
+      border-radius: 999px;
+      box-shadow: 0 5px 0 #7f1d1d;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrapper">
+    <canvas id="fx-canvas" width="1280" height="720"></canvas>
+
+    <!-- MÀN HÌNH 1: BẮT ĐẦU -->
+    <section id="screen-start" class="screen active">
+      <div>
+        <div class="hero-badge">🧪 KHTN 7 (HÓA HỌC) – CHƯƠNG TRÌNH GDPT 2018</div>
+        <h1 class="main-title">CHINH PHỤC KIẾN THỨC<br/>CUỐI KÌ I</h1>
+        <div class="sub-title">👩‍🔬 Đồng hành cùng Giáo sư Nguyên Tử vượt qua 5 chặng – 37 câu hỏi!</div>
+      </div>
+
+      <div class="journey-map">
+        <div class="journey-nodes">
+          <div class="stage-node-card">
+            <div class="stage-node-icon">🚀</div>
+            <span class="stage-node-num" style="background:#0284c7;">CHẶNG 1</span>
+            <div class="stage-node-name">Khởi động<br/>thông minh</div>
+            <div class="stage-node-count">5 câu trắc nghiệm</div>
+          </div>
+          <div class="stage-node-card">
+            <div class="stage-node-icon">⚛️</div>
+            <span class="stage-node-num" style="background:#7c3aed;">CHẶNG 2</span>
+            <div class="stage-node-name">Vượt chướng<br/>ngại vật</div>
+            <div class="stage-node-count">8 câu trắc nghiệm</div>
+          </div>
+          <div class="stage-node-card">
+            <div class="stage-node-icon">🧩</div>
+            <span class="stage-node-num" style="background:#10b981;">CHẶNG 3</span>
+            <div class="stage-node-name">Giải mã<br/>kiến thức</div>
+            <div class="stage-node-count">12 câu Đúng – Sai</div>
+          </div>
+          <div class="stage-node-card">
+            <div class="stage-node-icon">🧠</div>
+            <span class="stage-node-num" style="background:#f59e0b;">CHẶNG 4</span>
+            <div class="stage-node-name">Thử thách<br/>siêu trí tuệ</div>
+            <div class="stage-node-count">5 câu trắc nghiệm</div>
+          </div>
+          <div class="stage-node-card">
+            <div class="stage-node-icon">🏆</div>
+            <span class="stage-node-num" style="background:#e11d48;">CHẶNG 5</span>
+            <div class="stage-node-name">Chinh phục<br/>đỉnh vinh quang</div>
+            <div class="stage-node-count">7 câu trả lời ngắn</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-controls">
+        <div class="time-setting-box">
+          ⏱️ Thời gian mặc định / câu:
+          <input id="default-time-input" type="number" min="10" max="300" value="45" /> giây
+        </div>
+        <button class="btn-3d btn-green" style="font-size:25px; padding:15px 40px;" onclick="startGame()">
+          ▶️ BẮT ĐẦU HÀNH TRÌNH
+        </button>
+        <button class="btn-3d btn-slate btn-sm" id="btn-sound-start" onclick="toggleSound()">
+          🔊 Âm thanh: BẬT
+        </button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: CHƠI GAME -->
+    <section id="screen-game" class="screen">
+      <div class="top-hud">
+        <div class="hud-left">
+          <div class="stage-pill" id="hud-stage">CHẶNG 1</div>
+          <div class="hud-pill" id="hud-progress">Câu 1 / 37</div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-pill score">💎 <span id="hud-score">0</span> đ</div>
+          <div class="hud-pill stars">⭐ <span id="hud-stars">0</span></div>
+          <div class="hud-pill timer" id="hud-timer">⏱️ 45s</div>
+          <button class="btn-3d btn-slate btn-sm" id="btn-sound-game" onclick="toggleSound()" title="Bật/Tắt âm thanh">🔊</button>
+          <button class="btn-3d btn-pink btn-sm" onclick="restartGame()" title="Chơi lại từ đầu">🔄</button>
+        </div>
+      </div>
+
+      <div class="progress-strip">
+        <span class="progress-label">🗺️ Tiến trình:</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+          <div class="progress-pct-badge" id="progress-pct">Câu 1/37 • 3%</div>
+        </div>
+        <div class="stage-jumps" id="stage-jumps"></div>
+      </div>
+
+      <div class="question-card">
+        <div class="q-header">
+          <span class="q-badge" id="q-badge">Trắc nghiệm</span>
+          <div class="q-timer-edit">
+            ⏱️ Chỉnh giờ câu này:
+            <input type="number" id="custom-q-time" min="10" max="300" value="45" />
+            <button class="btn-3d btn-blue btn-sm" style="padding:4px 10px; font-size:13px;" onclick="applyCustomTime()">Áp dụng</button>
+          </div>
+        </div>
+        <div class="q-text" id="q-text">Đang tải câu hỏi...</div>
+        <div class="q-body" id="q-body"></div>
+      </div>
+
+      <div class="bottom-bar">
+        <div class="feedback-area">
+          <span class="mascot" id="mascot">👩‍🔬</span>
+          <div class="feedback-text" id="feedback-text">Chọn đáp án đúng để ghi điểm và nhận sao nhé!</div>
+        </div>
+        <div class="nav-btns" id="nav-btns">
+          <button class="btn-3d btn-slate btn-sm" onclick="prevQuestion()">⬅ Trước</button>
+          <button class="btn-3d btn-amber btn-sm" onclick="nextQuestion()">Câu tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- POPUP CHÚC MỪNG HOÀN THÀNH MỖI CHẶNG -->
+    <div id="stage-modal" class="stage-modal-overlay">
+      <div class="stage-modal-card">
+        <div class="stage-modal-icon" id="sm-icon">🎉</div>
+        <h2 class="stage-modal-title" id="sm-title">Chúc mừng bạn đã hoàn thành chặng 1!</h2>
+        <div class="stage-modal-encourage" id="sm-encourage">Bạn làm rất tốt!</div>
+        <div class="stage-modal-stats">
+          <div class="sm-stat">
+            <div class="sm-stat-val" id="sm-score">+0 đ</div>
+            <div class="sm-stat-lbl">Điểm đạt được trong chặng</div>
+          </div>
+          <div class="sm-stat">
+            <div class="sm-stat-val" id="sm-stars">⭐ 0</div>
+            <div class="sm-stat-lbl">Số sao đạt được trong chặng</div>
+          </div>
+        </div>
+        <button class="btn-3d btn-green" style="font-size:23px; padding:13px 34px;" id="sm-next-btn" onclick="continueAfterStageModal()">
+          Chặng tiếp theo →
+        </button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 3: TỔNG KẾT -->
+    <section id="screen-end" class="screen">
+      <div class="end-card">
+        <div class="medal-emoji" id="end-medal">🥇</div>
+        <div class="medal-title" id="end-medal-title">HUY CHƯƠNG VÀNG XUẤT SẮC!</div>
+        <div class="end-stats">
+          <div class="stat-box">
+            <div class="stat-val" id="end-score">0</div>
+            <div class="stat-lbl">Tổng điểm</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="end-stars">0 ⭐</div>
+            <div class="stat-lbl">Số sao tích lũy</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="end-correct">0/37</div>
+            <div class="stat-lbl">Đúng ngay lần đầu</div>
+          </div>
+        </div>
+        <div class="review-box">
+          <h3 id="review-heading">📌 Nội dung cần ôn tập thêm:</h3>
+          <ul class="review-list" id="review-list"></ul>
+        </div>
+        <div class="slogan-banner">TỰ TIN – NỖ LỰC – CHINH PHỤC CUỐI KÌ I!</div>
+        <div>
+          <button class="btn-3d btn-green" style="font-size:22px; padding:13px 32px;" onclick="restartGame()">
+            🔄 CHƠI LẠI TỪ ĐẦU
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* 1. TỰ CO GIÃN KHUNG 16:9 (1280x720) */
+    function resizeStage() {
+      const wrapper = document.getElementById('stage-wrapper');
+      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      wrapper.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', resizeStage);
+    resizeStage();
+
+    /* 2. ÂM THANH WEB AUDIO API (100% NGOẠI TUYẾN) */
+    let soundOn = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('btn-sound-start').textContent = soundOn ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+      document.getElementById('btn-sound-game').textContent = soundOn ? '🔊' : '🔇';
+    }
+
+    function playCorrect() {
+      if (!soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.34);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.36);
+      });
+      for (let c = 0; c < 6; c++) {
+        const bufSize = Math.floor(ctx.sampleRate * 0.08);
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let j = 0; j < bufSize; j++) {
+          data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufSize * 0.35));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1100 + Math.random() * 600;
+        const g = ctx.createGain();
+        g.gain.value = 0.08;
+        noise.connect(filter).connect(g).connect(ctx.destination);
+        noise.start(now + 0.24 + c * 0.08);
+      }
+    }
+
+    function playStageClear() {
+      if (!soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.24, now + idx * 0.11 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.55);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.58);
+      });
+    }
+
+    function playWrong() {
+      if (!soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.32);
+    }
+
+    /* 3. PHÁO HOA / CONFETTI CANVAS */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let fxRaf = null;
+
+    function launchFireworks(count = 75) {
+      const colors = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#ec4899', '#a855f7', '#facc15'];
+      const origins = [{ x: 320, y: 260 }, { x: 640, y: 200 }, { x: 960, y: 260 }];
+      origins.forEach(o => {
+        for (let i = 0; i < count / origins.length; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 6.5;
+          particles.push({
+            x: o.x, y: o.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.2,
+            size: 5 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1, gravity: 0.14
+          });
+        }
+      });
+      if (!fxRaf) animateFX();
+    }
+
+    function animateFX() {
+      fxCtx.clearRect(0, 0, 1280, 720);
+      particles = particles.filter(p => p.alpha > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.alpha -= 0.015;
+        fxCtx.globalAlpha = p.alpha;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+      });
+      fxCtx.globalAlpha = 1;
+      if (particles.length > 0) fxRaf = requestAnimationFrame(animateFX);
+      else { fxRaf = null; fxCtx.clearRect(0, 0, 1280, 720); }
+    }
+
+    /* 4. VẼ MÔ HÌNH NGUYÊN TỬ BOHR SVG (144x144px, viewBox 0 0 180 180) */
+    function renderBohrSVG(shells, label, nucleusText = '') {
+      const cx = 90, cy = 90;
+      const numShells = shells.length;
+      const maxR = 76;
+      const minR = nucleusText ? 34 : 24;
+      const step = numShells > 1 ? (maxR - minR) / (numShells - 1) : 0;
+
+      let svg = `<svg width="144" height="144" viewBox="0 0 180 180">`;
+      shells.forEach((count, idx) => {
+        const r = numShells === 1 ? 52 : minR + idx * step;
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#0284c7" stroke-width="3" />`;
+        for (let e = 0; e < count; e++) {
+          const angle = -Math.PI / 2 + (2 * Math.PI * e) / count;
+          const ex = cx + r * Math.cos(angle);
+          const ey = cy + r * Math.sin(angle);
+          svg += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6.5" fill="#0369a1" stroke="#fff" stroke-width="1.5"/>`;
+        }
+      });
+      const nucR = nucleusText ? 22 : 12;
+      svg += `<circle cx="${cx}" cy="${cy}" r="${nucR}" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>`;
+      if (nucleusText) {
+        svg += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#fff" font-size="16" font-weight="900" font-family="Tahoma, sans-serif">${nucleusText}</text>`;
+      }
+      svg += `</svg>`;
+      return `<div class="bohr-card">${svg}<div class="bohr-label">${label}</div></div>`;
+    }
+
+    function renderElementNaSVG() {
+      return `
+        <div class="visual-box">
+          <svg width="165" height="205" viewBox="0 0 165 205">
+            <rect x="6" y="6" width="153" height="193" rx="18" fill="#bae6fd" stroke="#0284c7" stroke-width="6"/>
+            <text x="82.5" y="42" text-anchor="middle" font-size="28" font-weight="900" fill="#0c4a6e" font-family="Tahoma">11</text>
+            <text x="82.5" y="108" text-anchor="middle" font-size="68" font-weight="900" fill="#0f172a" font-family="Tahoma">Na</text>
+            <text x="82.5" y="144" text-anchor="middle" font-size="24" font-weight="800" fill="#0369a1" font-family="Tahoma">Sodium</text>
+            <text x="82.5" y="182" text-anchor="middle" font-size="30" font-weight="900" fill="#b91c1c" font-family="Tahoma">23</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    /* 5. DỮ LIỆU 5 CHẶNG & 37 CÂU HỎI */
+    const STAGES = [
+      { id: 0, name: 'CHẶNG 1: KHỞI ĐỘNG THÔNG MINH', short: 'Chặng 1', titleName: 'Khởi động thông minh', icon: '🚀',
+        encourage: 'Khởi đầu cực kỳ ấn tượng! Bạn đã làm chủ các kĩ năng học tập môn KHTN. Hãy giữ vững tinh thần để tiến vào Chặng 2 nhé!' },
+      { id: 1, name: 'CHẶNG 2: VƯỢT CHƯỚNG NGẠI VẬT', short: 'Chặng 2', titleName: 'Vượt chướng ngại vật', icon: '⚛️',
+        encourage: 'Quá giỏi luôn! Những câu hỏi về cấu tạo nguyên tử không thể làm khó bạn. Tiếp tục bứt phá ở Chặng 3 nào!' },
+      { id: 2, name: 'CHẶNG 3: GIẢI MÃ KIẾN THỨC', short: 'Chặng 3', titleName: 'Giải mã kiến thức', icon: '🧩',
+        encourage: 'Xuất sắc! Bạn đã giải mã thành công cả 12 câu Đúng – Sai về cấu tạo nguyên tử. Sẵn sàng cho thử thách siêu trí tuệ chưa?' },
+      { id: 3, name: 'CHẶNG 4: THỬ THÁCH SIÊU TRÍ TUỆ', short: 'Chặng 4', titleName: 'Thử thách siêu trí tuệ', icon: '🧠',
+        encourage: 'Tuyệt vời! Bạn đã nắm vững Bảng tuần hoàn. Chỉ một bước nữa thôi là chạm tới đỉnh vinh quang. Cố gắng lên nhé!' },
+      { id: 4, name: 'CHẶNG 5: CHINH PHỤC ĐỈNH VINH QUANG', short: 'Chặng 5', titleName: 'Chinh phục đỉnh vinh quang', icon: '🏆',
+        encourage: 'Phi thường! Bạn đã hoàn thành xuất sắc cả 5 chặng và chinh phục đỉnh vinh quang! Hãy xem huy chương và tổng kết của bạn nhé!' }
+    ];
+
+    const BOHR_GROUP_1 = [
+      { shells: [2, 8, 8, 2], label: 'Calcium', nuc: '' },
+      { shells: [2, 8, 8], label: 'Argon', nuc: '' },
+      { shells: [2, 8, 1], label: 'Sodium', nuc: '' },
+      { shells: [2, 8, 4], label: 'Silicon', nuc: '' }
+    ];
+    const BOHR_GROUP_2 = [
+      { shells: [2], label: 'Helium', nuc: '+2' },
+      { shells: [2, 4], label: 'Carbon', nuc: '+6' },
+      { shells: [2, 8, 1], label: 'Sodium', nuc: '+11' },
+      { shells: [2, 8, 7], label: 'Chlorine', nuc: '+17' }
+    ];
+    const BOHR_GROUP_3 = [
+      { shells: [2, 6], label: 'Oxygen', nuc: '+8' },
+      { shells: [2, 5], label: 'Nitrogen', nuc: '+7' },
+      { shells: [2, 8, 8, 1], label: 'Potassium', nuc: '+19' },
+      { shells: [2, 8, 1], label: 'Sodium', nuc: '+11' }
+    ];
+
+    const QUESTIONS = [
+      // CHẶNG 1 (1-5)
+      { stage: 0, type: 'mcq', topic: 'Bài 1: Phương pháp tìm hiểu tự nhiên',
+        text: 'Câu 1. Phương pháp tìm hiểu tự nhiên là đề xuất vấn đề cần tìm hiểu, từ đó tìm câu trả lời thông qua bước nào sau đây?',
+        options: ['Quan sát, thực nghiệm hoặc điều tra.', 'Dự đoán ngẫu nhiên không qua kiểm tra.', 'Đưa ra kết luận ngay không cần thử nghiệm.', 'Áp dụng công thức toán học nâng cao.'],
+        answer: 0, hint: 'Để trả lời chính xác một vấn đề khoa học, ta cần tiến hành quan sát, thực nghiệm hoặc điều tra.' },
+      { stage: 0, type: 'mcq', topic: 'Bài 1: Kĩ năng dự báo',
+        text: 'Câu 2. Kĩ năng đề xuất điều gì sẽ xảy ra dựa trên các quan sát, kiến thức và sự suy luận của con người về các sự vật, hiện tượng trong tự nhiên được gọi là kĩ năng nào?',
+        options: ['Kĩ năng đo.', 'Kĩ năng dự báo.', 'Kĩ năng liên kết.', 'Kĩ năng phân loại.'],
+        answer: 1, hint: 'Nghĩ đến từ đồng nghĩa với "đoán trước điều gì sẽ xảy ra"!' },
+      { stage: 0, type: 'mcq', topic: 'Bài 1: Kĩ năng phân loại',
+        text: 'Câu 3. Kĩ năng sắp xếp các đối tượng, sự vật, hiện tượng vào các nhóm dựa trên những đặc điểm chung được gọi là kĩ năng nào?',
+        options: ['Kĩ năng quan sát.', 'Kĩ năng dự báo.', 'Kĩ năng phân loại.', 'Kĩ năng đo.'],
+        answer: 2, hint: 'Sắp xếp vào từng nhóm theo đặc điểm chung gọi là phân loại.' },
+      { stage: 0, type: 'mcq', topic: 'Bài 1: Dụng cụ đo chiều dài',
+        text: 'Câu 4. Để đo chiều dài của một vật trong phòng thực hành, dụng cụ đo thường được sử dụng là',
+        options: ['cân điện tử.', 'nhiệt kế.', 'thước đo.', 'ống nghiệm.'],
+        answer: 2, hint: 'Cân đo khối lượng, nhiệt kế đo nhiệt độ, vậy dụng cụ nào đo chiều dài?' },
+      { stage: 0, type: 'mcq', topic: 'Bài 1: Tiến trình tìm hiểu tự nhiên',
+        text: 'Câu 5. Bước cuối cùng trong tiến trình tìm hiểu tự nhiên thường là bước nào sau đây?',
+        options: ['Lập kế hoạch kiểm tra dự đoán.', 'Báo cáo kết quả và thảo luận.', 'Đề xuất vấn đề nghiên cứu.', 'Quan sát và đặt câu hỏi.'],
+        answer: 1, hint: 'Sau khi làm thí nghiệm và rút ra kết luận, các nhà khoa học sẽ báo cáo và thảo luận.' },
+
+      // CHẶNG 2 (6-13)
+      { stage: 1, type: 'mcq', topic: 'Bài 2: Mô hình Rutherford – Bohr',
+        text: 'Câu 6. Theo mô hình nguyên tử Rutherford – Bohr, cấu tạo của nguyên tử gồm có',
+        options: [
+          'hạt nhân ở tâm mang điện tích dương và vỏ chứa các electron mang điện tích âm.',
+          'hạt nhân mang điện tích âm và lớp vỏ mang điện tích dương.',
+          'hạt nhân mang điện tích dương và vỏ chứa các hạt neutron không mang điện.',
+          'cấu tạo đặc khít gồm các hạt electron và proton trộn lẫn.'
+        ],
+        answer: 0, hint: 'Hạt nhân nằm ở tâm mang điện (+), các electron chuyển động xung quanh mang điện (–).' },
+      { stage: 1, type: 'mcq', topic: 'Bài 2: Thành phần hạt nhân',
+        text: 'Câu 7. Hạt nhân của đa số các nguyên tử được cấu tạo bởi hai loại hạt nào?',
+        options: ['Electron và neutron.', 'Proton và electron.', 'Proton và neutron.', 'Electron và positron.'],
+        answer: 2, hint: 'Electron ở lớp vỏ; hai hạt còn lại nằm trong hạt nhân.' },
+      { stage: 1, type: 'mcq', topic: 'Bài 2: Điện tích proton',
+        text: 'Câu 8. Hạt mang điện tích dương trong nguyên tử là',
+        options: ['electron.', 'proton.', 'neutron.', 'hạt nhân.'],
+        answer: 1, hint: 'Kí hiệu p(+) mang điện tích dương.' },
+      { stage: 1, type: 'mcq', topic: 'Bài 2: Nguyên tử trung hòa điện',
+        text: 'Câu 9. Trong một nguyên tử trung hòa về điện, số hạt proton trong hạt nhân luôn bằng',
+        options: ['số hạt neutron.', 'số hạt electron ở lớp vỏ.', 'tổng số hạt neutron và electron.', 'nửa số hạt electron.'],
+        answer: 1, hint: 'Để trung hòa điện thì số điện tích (+) phải bằng số điện tích (–).' },
+      { stage: 1, type: 'mcq', topic: 'Bài 2: Đơn vị khối lượng nguyên tử',
+        text: 'Câu 10. Đơn vị chuẩn được sử dụng để đo khối lượng nguyên tử là',
+        options: ['gram.', 'kilogram.', 'amu.', 'miligram.'],
+        answer: 2, hint: 'Viết tắt tiếng Anh của "atomic mass unit".' },
+      { stage: 1, type: 'mcq', topic: 'Bài 2: Tính số hạt',
+        text: 'Câu 11. Hạt nhân của nguyên tử nguyên tố A có 24 hạt, trong đó số hạt không mang điện là 12. Số electron trong A là',
+        options: ['12.', '24.', '13.', '6.'],
+        answer: 0, hint: 'Số proton = 24 – 12 = 12. Mà số electron luôn bằng số proton!' },
+      { stage: 1, type: 'mcq', topic: 'Bài 2: Số lớp electron (Z=10)',
+        text: 'Câu 12. Một nguyên tử có 10 proton trong hạt nhân. Theo mô hình nguyên tử của Rutherford-Bohr, số lớp electron của nguyên tử đó là',
+        options: ['1.', '2.', '3.', '4.'],
+        answer: 1, hint: '10 electron xếp vào lớp 1 tối đa 2e, còn lại 8e xếp vào lớp 2.' },
+      { stage: 1, type: 'mcq', topic: 'Bài 2: So sánh khối lượng nguyên tử',
+        text: 'Câu 13. Nguyên tử Calcium nặng hơn nguyên tử Helium, bằng',
+        options: ['6 lần.', '10 lần.', '20 lần.', '26 lần.'],
+        answer: 1, hint: 'Hướng dẫn: Ca (40 amu) / He (4 amu) = 10 lần' },
+
+      // CHẶNG 3 (14-25: 12 câu Đúng/Sai độc lập)
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 1a: Chu kỳ (Ca, Ar, Na, Si)',
+        text: 'Câu 14 (14a). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố của các nguyên tử trên đều nằm ở chu kỳ 3 trong bảng tuần hoàn.',
+        bohrs: BOHR_GROUP_1, answer: false, hint: 'Calcium có 4 lớp e, nằm ở chu kỳ 4!' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 1b: Kim loại kiềm (Ca, Na)',
+        text: 'Câu 15 (14b). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố Calcium và Sodium là nguyên tố kim loại kiềm.',
+        bohrs: BOHR_GROUP_1, answer: false, hint: 'Calcium là kim loại kiềm thổ nhóm IIA; chỉ Sodium là kim loại kiềm nhóm IA.' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 1c: Nhóm nguyên tố Argon',
+        text: 'Câu 16 (14c). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố Argon thuộc nhóm nguyên tố phi kim.',
+        bohrs: BOHR_GROUP_1, answer: false, hint: 'Argon là khí hiếm, nhóm VIIIA.' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 1d: Vị trí của Silicon',
+        text: 'Câu 17 (14d). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Silicon là nguyên tố phi kim, ở ô thứ 14, chu kỳ 3, nhóm IVA.',
+        bohrs: BOHR_GROUP_1, answer: true, hint: 'Silicon có 14e (ô 14), 3 lớp e (chu kỳ 3), 4e lớp ngoài cùng (nhóm IVA).' },
+
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 2a: Chu kỳ (Na, Cl)',
+        text: 'Câu 18 (15a). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố Sodium và Chlorine đều nằm ở chu kỳ 3 trong bảng tuần hoàn.',
+        bohrs: BOHR_GROUP_2, answer: true, hint: 'Cả Sodium (2,8,1) và Chlorine (2,8,7) đều có 3 lớp electron.' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 2b: Khí hiếm Helium',
+        text: 'Câu 19 (15b). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố Helium là nguyên tố khí hiếm.',
+        bohrs: BOHR_GROUP_2, answer: true, hint: 'Helium có 2 electron lớp ngoài cùng bền vững nên là khí hiếm.' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 2c: Nhóm nguyên tố Chlorine',
+        text: 'Câu 20 (15c). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố Chlorine thuộc nhóm nguyên tố kim loại.',
+        bohrs: BOHR_GROUP_2, answer: false, hint: 'Chlorine là phi kim, nhóm VIIA.' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 2d: Vị trí của Carbon',
+        text: 'Câu 21 (15d). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Carbon là nguyên tố phi kim, ở ô thứ 6, chu kỳ 2, nhóm VIA.',
+        bohrs: BOHR_GROUP_2, answer: false, hint: 'Carbon thuộc nhóm IVA, không phải VIA.' },
+
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 3a: Chu kỳ (O, N, K, Na)',
+        text: 'Câu 22 (16a). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố của các nguyên tử trên đều nằm ở chu kỳ 3 trong bảng tuần hoàn.',
+        bohrs: BOHR_GROUP_3, answer: false, hint: 'Oxygen, Nitrogen ở chu kỳ 2; Potassium ở chu kỳ 4.' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 3b: Kim loại kiềm (K, Na)',
+        text: 'Câu 23 (16b). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố Potassium và Sodium là nguyên tố kim loại kiềm.',
+        bohrs: BOHR_GROUP_3, answer: true, hint: 'Cả hai đều có 1 electron lớp ngoài cùng (nhóm IA – kim loại kiềm).' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 3c: Nhóm nguyên tố Oxygen',
+        text: 'Câu 24 (16c). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nguyên tố Oxygen thuộc nhóm nguyên tố phi kim.',
+        bohrs: BOHR_GROUP_3, answer: true, hint: 'Oxygen có 6 electron ở lớp ngoài cùng nên là phi kim.' },
+      { stage: 2, type: 'tf-single', topic: 'Đúng/Sai 3d: Vị trí của Nitrogen',
+        text: 'Câu 25 (16d). Quan sát mô hình nguyên tử bên dưới và cho biết phát biểu sau ĐÚNG hay SAI:',
+        statement: 'Nitrogen là nguyên tố phi kim, ở ô thứ 7, chu kỳ 2, nhóm VIIA.',
+        bohrs: BOHR_GROUP_3, answer: false, hint: 'Nitrogen có 5 electron lớp ngoài cùng nên ở nhóm VA.' },
+
+      // CHẶNG 4 (26-30)
+      { stage: 3, type: 'mcq', topic: 'Bài 4: Nguyên tắc sắp xếp BTH',
+        text: 'Câu 26. Trong bảng tuần hoàn, các nguyên tố hóa học được sắp xếp theo chiều tăng dần của đại lượng nào?',
+        options: ['Khối lượng nguyên tử.', 'Điện tích hạt nhân (số proton).', 'Số hạt neutron.', 'Kích thước nguyên tử.'],
+        answer: 1, hint: 'Đây chính là số hiệu nguyên tử (Z).' },
+      { stage: 3, type: 'mcq', topic: 'Bài 4: Ô nguyên tố Sodium (Na)',
+        text: 'Câu 27. Trong ô nguyên tố sau, con số 23 cho biết điều gì?',
+        visual: 'element-na',
+        options: ['Khối lượng nguyên tử của nguyên tố đó.', 'Chu kì của nguyên tố đó.', 'Số nguyên tử của nguyên tố đó.', 'Số thứ tự của nguyên tố đó.'],
+        answer: 0, hint: 'Số 11 ở trên là số hiệu nguyên tử, số 23 ở dưới là khối lượng nguyên tử.' },
+      { stage: 3, type: 'mcq', topic: 'Bài 4: Đặc điểm chu kì',
+        text: 'Câu 28. Các nguyên tố hóa học nằm trong cùng một chu kì (Period - hàng ngang) của bảng tuần hoàn có đặc điểm chung nào về cấu tạo nguyên tử?',
+        options: ['Có cùng số electron ở lớp ngoài cùng.', 'Có cùng số lớp electron.', 'Có cùng khối lượng nguyên tử.', 'Có tính chất hóa học hoàn toàn giống nhau.'],
+        answer: 1, hint: 'Số thứ tự của chu kì bằng số lớp electron!' },
+      { stage: 3, type: 'mcq', topic: 'Bài 4: Đặc điểm nhóm A',
+        text: 'Câu 29. Các nguyên tố hóa học thuộc cùng một nhóm A (Group - cột dọc) của bảng tuần hoàn có đặc điểm chung nào?',
+        options: ['Có cùng số lớp electron.', 'Có cùng số electron ở lớp ngoài cùng.', 'Có cùng số hạt neutron.', 'Có điện tích hạt nhân bằng nhau.'],
+        answer: 1, hint: 'Số thứ tự nhóm A bằng số electron ở lớp ngoài cùng.' },
+      { stage: 3, type: 'mcq', topic: 'Bài 4: Thông tin ô nguyên tố',
+        text: 'Câu 30. Một ô nguyên tố trong bảng tuần hoàn không cung cấp trực tiếp thông tin nào sau đây?',
+        options: ['Số hiệu nguyên tử.', 'Kí hiệu hóa học.', 'Tên nguyên tố.', 'Số hạt neutron cụ thể.'],
+        answer: 3, hint: 'Ô nguyên tố chỉ có số hiệu, kí hiệu, tên và khối lượng nguyên tử.' },
+
+      // CHẶNG 5 (31-37)
+      { stage: 4, type: 'short', topic: 'Trả lời ngắn 1: Ý nghĩa 6N',
+        text: 'Câu 31. Cách viết 6N chỉ ý gì?',
+        placeholder: 'Ví dụ: 6 nguyên tử ...',
+        accepted: ['6 nguyên tử nitrogen', '6 nguyên tử nitơ', '6 nguyên tử n'],
+        hint: 'N là kí hiệu của nguyên tố Nitrogen.' },
+      { stage: 4, type: 'short', topic: 'Trả lời ngắn 2: Ý nghĩa 2Ne',
+        text: 'Câu 32. Cách viết 2Ne chỉ ý gì?',
+        placeholder: 'Ví dụ: 2 nguyên tử ...',
+        accepted: ['2 nguyên tử neon', '2 nguyên tử ne'],
+        hint: 'Ne là kí hiệu của khí hiếm Neon.' },
+      { stage: 4, type: 'short', topic: 'Trả lời ngắn 3: Kí hiệu sắt',
+        text: 'Câu 33. Kí hiệu hóa học của nguyên tố sắt?',
+        placeholder: 'Nhập kí hiệu hóa học...',
+        accepted: ['fe'],
+        hint: 'Gồm 2 chữ cái, bắt nguồn từ Ferrum.' },
+      { stage: 4, type: 'short', topic: 'Trả lời ngắn 4: Kí hiệu Lithium',
+        text: 'Câu 34. Kí hiệu hóa học của nguyên tố Lithium?',
+        placeholder: 'Nhập kí hiệu hóa học...',
+        accepted: ['li'],
+        hint: 'Lấy 2 chữ cái đầu tiên của tên Lithium.' },
+      { stage: 4, type: 'short', topic: 'Trả lời ngắn 5: Dụng cụ đo nhiệt độ cơ thể',
+        text: 'Câu 35. Để đo nhiệt độ của cơ thể ta sử dụng dụng cụ đo nào?',
+        placeholder: 'Nhập tên dụng cụ đo...',
+        accepted: ['nhiệt kế', 'nhiệt kế y tế', 'nhiệt kế điện tử'],
+        hint: 'Dụng cụ thường dùng để kiểm tra khi bị sốt.' },
+      { stage: 4, type: 'short', topic: 'Trả lời ngắn 6: Dụng cụ đo khối lượng 10g',
+        text: 'Câu 36. Để xác định khối lượng của một viên sỏi có khối lượng khoảng 10 gam ta sử dụng dụng cụ đo nào?',
+        placeholder: 'Nhập tên dụng cụ đo...',
+        accepted: ['cân', 'cân điện tử', 'cân đồng hồ', 'cân tiểu ly'],
+        hint: 'Dụng cụ dùng để xác định khối lượng.' },
+      { stage: 4, type: 'short', topic: 'Trả lời ngắn 7: Dụng cụ đo thể tích chất lỏng',
+        text: 'Câu 37. Để xác định thể tích của chất lỏng ta sử dụng dụng cụ đo nào?',
+        placeholder: 'Nhập tên dụng cụ đo...',
+        accepted: ['ống đong', 'bình chia độ', 'cốc chia độ', 'ống đong chia độ'],
+        hint: 'Dụng cụ hình trụ có chia vạch mL trong phòng thí nghiệm.' }
+    ];
+
+    /* 6. LOGIC TRÒ CHƠI */
+    let currentIdx = 0;
+    let score = 0;
+    let stars = 0;
+    let firstTryCorrect = 0;
+    let attemptedWrong = false;
+    let solved = false;
+    let reviewTopics = new Set();
+    let stageScores = [0, 0, 0, 0, 0];
+    let stageStars = [0, 0, 0, 0, 0];
+    let pendingNextIdx = null;
+    let pendingFinish = false;
+    let defaultTimePerQ = 45;
+    let timeLeft = 45;
+    let timerInterval = null;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startGame() {
+      const val = parseInt(document.getElementById('default-time-input').value, 10);
+      defaultTimePerQ = isNaN(val) ? 45 : Math.min(300, Math.max(10, val));
+      currentIdx = 0; score = 0; stars = 0; firstTryCorrect = 0;
+      reviewTopics = new Set();
+      stageScores = [0, 0, 0, 0, 0];
+      stageStars = [0, 0, 0, 0, 0];
+      pendingNextIdx = null; pendingFinish = false;
+      closeStageModal();
+      getAudioCtx();
+      renderStageJumps();
+      showScreen('screen-game');
+      loadQuestion(0);
+    }
+
+    function restartGame() {
+      clearInterval(timerInterval);
+      closeStageModal();
+      showScreen('screen-start');
+    }
+
+    function renderStageJumps() {
+      const container = document.getElementById('stage-jumps');
+      container.innerHTML = '';
+      STAGES.forEach((st, sIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'jump-chip';
+        btn.id = `jump-${sIdx}`;
+        btn.textContent = `C${sIdx + 1}`;
+        btn.title = st.name;
+        btn.onclick = () => {
+          const firstIdx = QUESTIONS.findIndex(q => q.stage === sIdx);
+          if (firstIdx !== -1) loadQuestion(firstIdx);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      timeLeft = seconds;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          setFeedback('wrong', '⏰ Hết giờ rồi! Em vẫn có thể thử trả lời hoặc xem gợi ý nhé!', [
+            `<button class="btn-3d btn-amber btn-sm" onclick="showHint()">💡 Gợi ý</button>`
+          ]);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById('hud-timer');
+      el.textContent = `⏱️ ${Math.max(0, timeLeft)}s`;
+      if (timeLeft <= 10 && !solved) el.classList.add('danger');
+      else el.classList.remove('danger');
+    }
+
+    function applyCustomTime() {
+      const v = parseInt(document.getElementById('custom-q-time').value, 10);
+      if (!isNaN(v) && v >= 10 && v <= 300) startTimer(v);
+    }
+
+    function setFeedback(kind, msg, extraBtns = []) {
+      const fb = document.getElementById('feedback-text');
+      const mascot = document.getElementById('mascot');
+      fb.textContent = msg;
+      fb.className = 'feedback-text' + (kind === 'ok' ? ' ok' : kind === 'wrong' ? ' err' : '');
+      mascot.textContent = kind === 'ok' ? '🥳' : kind === 'wrong' ? '🤗' : '👩‍🔬';
+
+      const nav = document.getElementById('nav-btns');
+      const isLast = currentIdx === QUESTIONS.length - 1;
+      const isEndOfStage = isLast || QUESTIONS[currentIdx + 1].stage !== QUESTIONS[currentIdx].stage;
+      const nextLabel = isLast ? 'Hoàn thành chặng →' : (isEndOfStage ? 'Hoàn thành chặng →' : 'Câu tiếp theo →');
+
+      nav.innerHTML = `
+        ${extraBtns.join('')}
+        <button class="btn-3d btn-slate btn-sm" onclick="prevQuestion()" ${currentIdx === 0 ? 'disabled' : ''}>⬅ Trước</button>
+        <button class="btn-3d btn-amber btn-sm" onclick="nextQuestion()">${nextLabel}</button>
+      `;
+    }
+
+    function showHint() {
+      setFeedback('neutral', `💡 Gợi ý: ${QUESTIONS[currentIdx].hint}`);
+    }
+
+    function loadQuestion(idx) {
+      currentIdx = idx;
+      attemptedWrong = false;
+      solved = false;
+
+      const q = QUESTIONS[idx];
+      const st = STAGES[q.stage];
+
+      document.getElementById('hud-stage').textContent = st.name;
+      document.getElementById('hud-progress').textContent = `Câu ${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById('hud-score').textContent = score;
+      document.getElementById('hud-stars').textContent = stars;
+
+      const pct = Math.round(((idx + 1) / QUESTIONS.length) * 100);
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('progress-pct').textContent = `Câu ${idx + 1}/${QUESTIONS.length} • ${pct}%`;
+
+      document.querySelectorAll('.jump-chip').forEach((chip, sIdx) => {
+        chip.classList.toggle('active', sIdx === q.stage);
+        chip.classList.toggle('done', sIdx < q.stage);
+        chip.textContent = sIdx < q.stage ? `✓ C${sIdx + 1}` : `C${sIdx + 1}`;
+      });
+
+      const typeLabel = q.type === 'mcq' ? 'Trắc nghiệm' : (q.type === 'tf-single' ? 'Đúng – Sai' : 'Trả lời ngắn');
+      document.getElementById('q-badge').textContent = `${st.short} • ${typeLabel}`;
+      document.getElementById('q-text').textContent = q.text;
+      document.getElementById('custom-q-time').value = defaultTimePerQ;
+
+      const body = document.getElementById('q-body');
+      if (q.type === 'mcq') {
+        const letters = ['A', 'B', 'C', 'D'];
+        let html = `<div class="mcq-layout">`;
+        if (q.visual === 'element-na') html += renderElementNaSVG();
+        html += `<div class="mcq-grid">`;
+        q.options.forEach((opt, i) => {
+          html += `
+            <button class="mcq-btn" id="mcq-${i}" onclick="checkMCQ(${i})">
+              <span class="mcq-letter">${letters[i]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+        html += `</div></div>`;
+        body.innerHTML = html;
+        setFeedback('neutral', '👉 Bấm trực tiếp vào một đáp án để trả lời nhé!', [
+          `<button class="btn-3d btn-amber btn-sm" onclick="showHint()">💡 Gợi ý</button>`
+        ]);
+      } else if (q.type === 'tf-single') {
+        let bohrHtml = `<div class="bohr-row">`;
+        q.bohrs.forEach(b => { bohrHtml += renderBohrSVG(b.shells, b.label, b.nuc); });
+        bohrHtml += `</div>`;
+        body.innerHTML = bohrHtml + `
+          <div class="single-tf-box">
+            <div class="single-tf-statement">${q.statement}</div>
+            <div class="single-tf-actions">
+              <button class="tf-big-btn" id="tf-single-true" onclick="checkSingleTF(true)">✅ ĐÚNG</button>
+              <button class="tf-big-btn" id="tf-single-false" onclick="checkSingleTF(false)">❌ SAI</button>
+            </div>
+          </div>
+        `;
+        setFeedback('neutral', '👉 Quan sát kỹ số lớp e và số electron lớp ngoài cùng rồi chọn ĐÚNG hoặc SAI!', [
+          `<button class="btn-3d btn-amber btn-sm" onclick="showHint()">💡 Gợi ý</button>`
+        ]);
+      } else if (q.type === 'short') {
+        body.innerHTML = `
+          <div class="short-box">
+            <div style="font-size:20px; font-weight:800; color:#0369a1;">✍️ Nhập câu trả lời ngắn của em vào ô bên dưới:</div>
+            <div class="short-input-row">
+              <input type="text" id="short-input" class="short-input" placeholder="${q.placeholder}" onkeydown="if(event.key==='Enter') checkShort()" />
+              <button class="btn-3d btn-green" style="padding:14px 28px; font-size:22px;" onclick="checkShort()">✅ Kiểm tra</button>
+            </div>
+          </div>
+        `;
+        setFeedback('neutral', '👉 Gõ câu trả lời rồi nhấn nút Kiểm tra (hoặc phím Enter).', [
+          `<button class="btn-3d btn-amber btn-sm" onclick="showHint()">💡 Gợi ý</button>`
+        ]);
+        setTimeout(() => { const inp = document.getElementById('short-input'); if (inp) inp.focus(); }, 60);
+      }
+
+      startTimer(defaultTimePerQ);
+    }
+
+    function handleCorrect() {
+      if (solved) return;
+      solved = true;
+      clearInterval(timerInterval);
+      const qStage = QUESTIONS[currentIdx].stage;
+      const earned = attemptedWrong ? 5 : 10;
+      const earnedStars = attemptedWrong ? 1 : 2;
+      score += earned;
+      stars += earnedStars;
+      stageScores[qStage] += earned;
+      stageStars[qStage] += earnedStars;
+      if (!attemptedWrong) firstTryCorrect++;
+
+      document.getElementById('hud-score').textContent = score;
+      document.getElementById('hud-stars').textContent = stars;
+
+      playCorrect();
+      launchFireworks(60);
+
+      const praise = ['Tuyệt vời!', 'Xuất sắc quá!', 'Chính xác 100%!', 'Quá đỉnh luôn!'];
+      setFeedback('ok', `${praise[Math.floor(Math.random() * praise.length)]} +${earned} điểm & +${earnedStars} ⭐`);
+    }
+
+    function checkMCQ(choiceIdx) {
+      if (solved) return;
+      const q = QUESTIONS[currentIdx];
+      const btn = document.getElementById(`mcq-${choiceIdx}`);
+      if (choiceIdx === q.answer) {
+        btn.classList.add('correct');
+        q.options.forEach((_, i) => document.getElementById(`mcq-${i}`).disabled = true);
+        handleCorrect();
+      } else {
+        attemptedWrong = true;
+        reviewTopics.add(q.topic);
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        playWrong();
+        setFeedback('wrong', `😅 Chưa đúng rồi! Thử chọn lại nhé. Gợi ý: ${q.hint}`, [
+          `<button class="btn-3d btn-amber btn-sm" onclick="showHint()">💡 Gợi ý</button>`
+        ]);
+      }
+    }
+
+    function checkSingleTF(choice) {
+      if (solved) return;
+      const q = QUESTIONS[currentIdx];
+      const btn = document.getElementById(choice ? 'tf-single-true' : 'tf-single-false');
+      if (choice === q.answer) {
+        btn.classList.add('correct');
+        document.getElementById('tf-single-true').disabled = true;
+        document.getElementById('tf-single-false').disabled = true;
+        handleCorrect();
+      } else {
+        attemptedWrong = true;
+        reviewTopics.add(q.topic);
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        playWrong();
+        setFeedback('wrong', `😅 Chưa đúng rồi! Cố lên em nhé! Gợi ý: ${q.hint}`, [
+          `<button class="btn-3d btn-amber btn-sm" onclick="showHint()">💡 Gợi ý</button>`
+        ]);
+      }
+    }
+
+    function normalizeText(s) {
+      return s.toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function checkShort() {
+      if (solved) return;
+      const q = QUESTIONS[currentIdx];
+      const inp = document.getElementById('short-input');
+      const val = normalizeText(inp.value);
+      if (!val) {
+        setFeedback('wrong', '⚠️ Em chưa nhập câu trả lời! Hãy nhập rồi bấm Kiểm tra nhé.');
+        return;
+      }
+      const ok = q.accepted.some(ans => val === normalizeText(ans));
+      if (ok) {
+        inp.classList.remove('wrong');
+        inp.classList.add('correct');
+        inp.disabled = true;
+        handleCorrect();
+      } else {
+        attemptedWrong = true;
+        reviewTopics.add(q.topic);
+        inp.classList.remove('wrong');
+        void inp.offsetWidth;
+        inp.classList.add('wrong');
+        playWrong();
+        setFeedback('wrong', `😅 Chưa chính xác! Thử lại nhé. Gợi ý: ${q.hint}`, [
+          `<button class="btn-3d btn-amber btn-sm" onclick="showHint()">💡 Gợi ý</button>`
+        ]);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) loadQuestion(currentIdx - 1);
+    }
+
+    function nextQuestion() {
+      const curStage = QUESTIONS[currentIdx].stage;
+      const isLastQuestion = currentIdx === QUESTIONS.length - 1;
+      const isEndOfStage = isLastQuestion || QUESTIONS[currentIdx + 1].stage !== curStage;
+      if (isEndOfStage) {
+        clearInterval(timerInterval);
+        if (isLastQuestion) showStageModal(curStage, null, true);
+        else showStageModal(curStage, currentIdx + 1, false);
+      } else {
+        loadQuestion(currentIdx + 1);
+      }
+    }
+
+    function showStageModal(stageIdx, nextIdx, isFinal) {
+      const st = STAGES[stageIdx];
+      pendingNextIdx = nextIdx;
+      pendingFinish = isFinal;
+      document.getElementById('sm-icon').textContent = st.icon;
+      document.getElementById('sm-title').textContent = `Chúc mừng bạn đã hoàn thành chặng ${stageIdx + 1}: ${st.titleName}!`;
+      document.getElementById('sm-encourage').textContent = st.encourage;
+      document.getElementById('sm-score').textContent = `+${stageScores[stageIdx]} đ`;
+      document.getElementById('sm-stars').textContent = `⭐ ${stageStars[stageIdx]}`;
+      document.getElementById('sm-next-btn').textContent = isFinal ? 'Xem tổng kết & Huy chương 🏆' : 'Chặng tiếp theo →';
+      document.getElementById('stage-modal').classList.add('show');
+      playStageClear();
+      launchFireworks(65);
+    }
+
+    function closeStageModal() {
+      document.getElementById('stage-modal').classList.remove('show');
+    }
+
+    function continueAfterStageModal() {
+      closeStageModal();
+      if (pendingFinish) finishGame();
+      else if (pendingNextIdx !== null) loadQuestion(pendingNextIdx);
+    }
+
+    function finishGame() {
+      clearInterval(timerInterval);
+      showScreen('screen-end');
+      playStageClear();
+      launchFireworks(120);
+      setTimeout(() => launchFireworks(90), 650);
+
+      document.getElementById('end-score').textContent = score;
+      document.getElementById('end-stars').textContent = `${stars} ⭐`;
+      document.getElementById('end-correct').textContent = `${firstTryCorrect}/${QUESTIONS.length}`;
+
+      const ratio = score / (QUESTIONS.length * 10);
+      let medal = '🥉', title = 'HUY CHƯƠNG ĐỒNG – CỐ GẮNG HƠN NỮA!';
+      if (ratio >= 0.8) { medal = '🥇'; title = 'HUY CHƯƠNG VÀNG – CHIẾN THẮNG XUẤT SẮC!'; }
+      else if (ratio >= 0.55) { medal = '🥈'; title = 'HUY CHƯƠNG BẠC – THÀNH TÍCH RẤT TỐT!'; }
+      document.getElementById('end-medal').textContent = medal;
+      document.getElementById('end-medal-title').textContent = title;
+
+      const reviewList = document.getElementById('review-list');
+      const reviewHeading = document.getElementById('review-heading');
+      reviewList.innerHTML = '';
+      if (reviewTopics.size === 0) {
+        reviewHeading.textContent = '🌟 Tuyệt vời!';
+        reviewList.innerHTML = '<li>Em đã trả lời đúng ngay lần đầu tất cả 37 câu hỏi! Tiếp tục phát huy nhé!</li>';
+      } else {
+        reviewHeading.textContent = '📌 Nội dung cần ôn tập thêm:';
+        reviewTopics.forEach(t => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          reviewList.appendChild(li);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
