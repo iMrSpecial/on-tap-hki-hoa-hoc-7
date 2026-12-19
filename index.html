@@ -737,6 +737,180 @@
       box-shadow: 0 5px 0 #7f1d1d;
       margin-bottom: 12px;
     }
+
+    /* === TỐI ƯU HIỂN THỊ FULL MÀN HÌNH TRÊN ĐIỆN THOẠI === */
+    @media (max-width: 900px) {
+      html, body {
+        display: block;
+        overflow: hidden;
+        height: 100dvh;
+        width: 100vw;
+      }
+
+      #stage-wrapper {
+        width: 100vw !important;
+        height: 100dvh !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        position: fixed;
+        inset: 0;
+      }
+
+      #fx-canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+
+      .screen {
+        padding: 10px 12px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Màn hình bắt đầu */
+      #screen-start {
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 16px 12px 24px;
+      }
+      .hero-badge { font-size: 13px; padding: 5px 14px; }
+      .main-title { font-size: 28px; text-shadow: 0 2px 0 #fff, 0 4px 0 #93c5fd; }
+      .sub-title { font-size: 15px; }
+      .journey-map { padding: 10px; border-radius: 18px; }
+      .journey-nodes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .journey-nodes::before { display: none; }
+      .stage-node-card { padding: 8px; border-width: 3px; }
+      .stage-node-card:last-child { grid-column: span 2; }
+      .stage-node-icon { font-size: 26px; }
+      .stage-node-name { font-size: 13px; min-height: auto; }
+      .stage-node-count { font-size: 12px; }
+      .start-controls { flex-direction: column; gap: 10px; width: 100%; }
+      .time-setting-box { font-size: 14px; padding: 8px 12px; width: 100%; justify-content: center; }
+      .start-controls .btn-green { width: 100%; font-size: 20px !important; padding: 13px 20px !important; }
+
+      /* HUD trên cùng */
+      .top-hud {
+        flex-wrap: wrap;
+        padding: 6px 8px;
+        gap: 6px;
+        border-width: 3px;
+        border-radius: 14px;
+      }
+      .hud-left, .hud-right {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .stage-pill { font-size: 12px; padding: 4px 10px; }
+      .hud-pill { font-size: 12px; padding: 3px 8px; border-width: 2px; }
+      .hud-pill.timer { min-width: 66px; }
+
+      /* Thanh tiến trình */
+      .progress-strip {
+        flex-wrap: wrap;
+        padding: 6px 10px;
+        margin: 6px 0;
+        border-radius: 14px;
+        gap: 6px;
+      }
+      .progress-label { display: none; }
+      .progress-track { height: 20px; min-width: 100%; }
+      .stage-jumps { width: 100%; justify-content: space-between; }
+      .jump-chip { flex: 1; text-align: center; padding: 4px 2px; font-size: 12px; }
+
+      /* Khung câu hỏi */
+      .question-card {
+        flex: 1 0 auto;
+        padding: 10px 12px;
+        border-width: 3px;
+        border-radius: 16px;
+        margin-bottom: 8px;
+      }
+      .q-header { flex-wrap: wrap; gap: 6px; }
+      .q-badge { font-size: 12px; padding: 2px 10px; }
+      .q-timer-edit { font-size: 12px; }
+      .q-timer-edit input { width: 42px; font-size: 12px; }
+      .q-text { font-size: 16px; line-height: 1.35; margin-bottom: 10px; }
+
+      /* Đáp án trắc nghiệm xếp 1 cột dễ bấm */
+      .mcq-layout { flex-direction: column; gap: 10px; height: auto; }
+      .mcq-grid { grid-template-columns: 1fr; gap: 10px; width: 100%; }
+      .mcq-btn {
+        font-size: 15px;
+        padding: 10px 12px;
+        min-height: 54px;
+        border-width: 3px;
+        border-radius: 14px;
+        gap: 10px;
+      }
+      .mcq-letter { width: 32px; height: 32px; font-size: 16px; border-radius: 9px; }
+      .visual-box svg { width: 120px; height: 150px; }
+
+      /* 4 mô hình Bohr Đúng/Sai xếp lưới 2x2 gọn gàng */
+      .bohr-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .bohr-card { padding: 6px; border-radius: 12px; }
+      .bohr-card svg { width: 96px; height: 96px; }
+      .bohr-label { font-size: 13px; }
+      .single-tf-statement { font-size: 15px; padding: 8px 12px; }
+      .single-tf-actions { gap: 10px; }
+      .tf-big-btn {
+        min-width: 0;
+        flex: 1;
+        font-size: 18px;
+        padding: 12px 10px;
+        border-width: 3px;
+      }
+
+      /* Trả lời ngắn */
+      .short-box { padding: 8px 0; gap: 12px; }
+      .short-input-row { flex-direction: column; gap: 10px; }
+      .short-input { width: 100%; font-size: 18px; padding: 12px 14px; }
+      .short-input-row .btn-green { width: 100%; font-size: 18px !important; padding: 12px !important; }
+
+      /* Thanh phản hồi & điều khiển dưới cùng */
+      .bottom-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 10px;
+        gap: 8px;
+        border-width: 3px;
+        border-radius: 14px;
+        margin-top: auto;
+      }
+      .feedback-area { font-size: 14px; }
+      .mascot { font-size: 24px; }
+      .nav-btns { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+      .nav-btns .btn-3d { flex: 1; font-size: 13px; padding: 8px 10px; }
+
+      /* Popup hoàn thành chặng & Tổng kết */
+      .stage-modal-card { padding: 18px 16px; border-radius: 22px; }
+      .stage-modal-icon { font-size: 50px; }
+      .stage-modal-title { font-size: 20px; }
+      .stage-modal-encourage { font-size: 15px; padding: 10px; }
+      .stage-modal-stats { gap: 10px; }
+      .sm-stat { min-width: 0; flex: 1; padding: 8px 10px; }
+      .sm-stat-val { font-size: 20px; }
+
+      .end-card { padding: 16px 14px; border-radius: 22px; }
+      .medal-emoji { font-size: 54px; }
+      .medal-title { font-size: 22px; }
+      .end-stats { flex-wrap: wrap; gap: 8px; }
+      .stat-box { min-width: 0; flex: 1 1 30%; padding: 8px 6px; }
+      .stat-val { font-size: 22px; }
+      .stat-lbl { font-size: 12px; }
+      .slogan-banner { font-size: 15px; padding: 8px 14px; }
+    }
   </style>
 </head>
 <body>
@@ -906,13 +1080,27 @@
   </div>
 
   <script>
-    /* 1. TỰ CO GIÃN KHUNG 16:9 (1280x720) */
+    /* 1. TỰ CO GIÃN KHUNG: FULL MÀN HÌNH TRÊN ĐIỆN THOẠI, 16:9 TRÊN MÁY TÍNH/TV */
     function resizeStage() {
       const wrapper = document.getElementById('stage-wrapper');
-      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
-      wrapper.style.transform = `scale(${scale})`;
+      const canvas = document.getElementById('fx-canvas');
+      if (window.innerWidth <= 900) {
+        wrapper.style.transform = 'none';
+        if (canvas) {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+      } else {
+        const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+        wrapper.style.transform = `scale(${scale})`;
+        if (canvas) {
+          canvas.width = 1280;
+          canvas.height = 720;
+        }
+      }
     }
     window.addEventListener('resize', resizeStage);
+    window.addEventListener('orientationchange', resizeStage);
     resizeStage();
 
     /* 2. ÂM THANH WEB AUDIO API (100% NGOẠI TUYẾN) */
